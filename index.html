@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lección 7 - Ciudadanía | Colegio Escolaris</title>
+    <style>
+        :root {
+            /* Identidad Visual - Colegio Escolaris */
+            --orange: #db6015;
+            --yellow: #f7be00;
+            --dark-blue: #244b5a;
+            --red: #993921;
+            --light-blue: #f0f8ff;
+            --white: #ffffff;
+            
+            /* Tipografía */
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            
+            /* Dimensiones */
+            --arrow-size: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: #e2e8f0; /* Fondo gris neutro fuera de la presentación */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Contenedor Principal (Simula iframe/presentación) */
+        #app {
+            position: relative;
+            width: 100%;
+            max-width: 1024px;
+            height: 100%;
+            max-height: 768px;
+            background-color: var(--light-blue);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Diapositivas */
+        .slide {
+            display: none;
+            flex: 1;
+            padding: 40px 80px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Tipografía */
+        h1 { color: var(--dark-blue); font-size: 2.8rem; margin-bottom: 15px; font-weight: bold; }
+        h2 { color: var(--orange); font-size: 2.2rem; margin-bottom: 20px; font-weight: bold; }
+        h3 { color: var(--dark-blue); font-size: 1.5rem; margin-bottom: 15px; }
+        p { color: #333; font-size: 1.2rem; line-height: 1.6; margin-bottom: 15px; }
+        .subtitle { color: var(--red); font-size: 1.4rem; font-weight: bold; }
+
+        /* Navegación (Flechas Laterales) */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: var(--arrow-size);
+            height: var(--arrow-size);
+            background-color: var(--white);
+            border: 3px solid var(--dark-blue);
+            border-radius: 50%;
+            color: var(--dark-blue);
+            font-size: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--yellow);
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .nav-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .nav-btn.prev { left: 15px; }
+        .nav-btn.next { right: 15px; }
+        
+        .nav-btn.hidden { display: none; }
+
+        /* Elementos UI Reutilizables */
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(36, 75, 90, 0.1);
+            margin: 15px;
+            border-top: 5px solid var(--orange);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        /* Botones Interactivos */
+        .btn {
+            background-color: var(--orange);
+            color: var(--white);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 10px;
+            box-shadow: 0 4px 0 var(--red);
+        }
+
+        .btn:hover {
+            background-color: #e86a1a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--red);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--red);
+        }
+
+        .btn-outline {
+            background-color: var(--white);
+            color: var(--dark-blue);
+            border: 2px solid var(--dark-blue);
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover { background-color: var(--light-blue); box-shadow: none; }
+
+        /* Estilos Específicos por Sección */
+        /* 1. Portada */
+        .cover-slide {
+            background: linear-gradient(135deg, var(--light-blue) 0%, #d0e7f9 100%);
+            border: 10px solid var(--dark-blue);
+        }
+        .school-badge {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        .icon-huge { font-size: 5rem; margin: 20px 0; }
+
+        /* 4. Palabras Clave */
+        .keyword-card {
+            background: var(--white);
+            border-left: 8px solid var(--yellow);
+            padding: 20px;
+            margin: 10px 0;
+            text-align: left;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* 6. Exploración Visual */
+        .explore-item {
+            cursor: pointer;
+            background: var(--white);
+            padding: 30px 20px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .explore-item:hover { border-color: var(--yellow); transform: scale(1.05); }
+        .explore-icon { font-size: 4rem; margin-bottom: 10px; }
+        .explore-text { display: none; margin-top: 15px; font-weight: bold; color: var(--dark-blue); }
+        .explore-item.revealed .explore-text { display: block; animation: fadeIn 0.3s; }
+
+        /* Actividades y Opciones */
+        .option-btn {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+            background: var(--white);
+            border: 2px solid var(--dark-blue);
+            padding: 15px 20px;
+            margin: 10px auto;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-btn:hover { background: var(--light-blue); }
+        
+        /* Modal de Retroalimentación */
+        .modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(36, 75, 90, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-icon { font-size: 4rem; margin-bottom: 15px; }
+        .modal-title { font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; }
+        .modal-text { font-size: 1.1rem; margin-bottom: 20px; }
+
+        /* Responsividad (Tablets y Móviles) */
+        @media (max-width: 768px) {
+            .slide { padding: 30px 40px; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.6rem; }
+            p { font-size: 1rem; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 10px; }
+            .nav-btn { width: 45px; height: 45px; font-size: 1.5rem; }
+            .nav-btn.prev { left: 5px; }
+            .nav-btn.next { right: 5px; }
+            .card { padding: 15px; margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    
+    <!-- Controles de Navegación -->
+    <button class="nav-btn prev hidden" onclick="navigate(-1)">&#11013;</button>
+    <button class="nav-btn next" onclick="navigate(1)">&#10145;</button>
+
+    <!-- Modal de Feedback Global -->
+    <div class="modal-overlay" id="feedbackModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="fbIcon">✅</div>
+            <div class="modal-title" id="fbTitle" style="color: var(--dark-blue);">¡Correcto!</div>
+            <div class="modal-text" id="fbText">Mensaje de retroalimentación.</div>
+            <button class="btn" id="fbBtn" onclick="closeFeedback()">Continuar</button>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVAS -->
+
+    <!-- 1. Portada motivadora -->
+    <div class="slide cover-slide active" id="slide-0">
+        <div class="school-badge">COLEGIO ESCOLARIS</div>
+        <div class="subtitle">Formación Ciudadana - 6° Primaria</div>
+        <div class="icon-huge">🌍🤝</div>
+        <h1>Lección 7: Ciudadanía</h1>
+        <p style="font-weight: bold; font-size: 1.3rem;">¡Descubre el superpoder de transformar tu comunidad!</p>
+        <p style="color: var(--dark-blue); margin-top: 20px;">Usa la flecha de la derecha para comenzar tu viaje.</p>
+    </div>
+
+    <!-- 2. Objetivos de aprendizaje -->
+    <div class="slide" id="slide-1">
+        <h2>🎯 Nuestro Mapa de Aprendizaje</h2>
+        <p>Al finalizar esta lección, lograrás:</p>
+        <div class="card" style="text-align: left;">
+            <p><strong>1.</strong> 🧠 Comprender qué significa ser un ciudadano activo.</p>
+            <p><strong>2.</strong> ⚖️ Identificar tus derechos y deberes en la sociedad.</p>
+            <p><strong>3.</strong> 🚀 Reconocer cómo tus acciones diarias mejoran tu comunidad.</p>
+        </div>
+    </div>
+
+    <!-- 3. Activación de conocimientos previos -->
+    <div class="slide" id="slide-2">
+        <h2>🤔 Piensa por un momento...</h2>
+        <div class="grid-2">
+            <div class="card">
+                <div class="icon-huge">🧹</div>
+                <p>¿Alguna vez has ayudado a limpiar tu parque, calle o escuela?</p>
+            </div>
+            <div class="card">
+                <div class="icon-huge">👦🏽👧🏻</div>
+                <p>¿Crees que los niños y niñas ya son ciudadanos o hay que esperar a ser adultos?</p>
+            </div>
+        </div>
+        <p style="margin-top: 20px; font-weight: bold; color: var(--orange);">¡No hay respuestas incorrectas! Solo reflexiona.</p>
+    </div>
+
+    <!-- 4. Palabras clave -->
+    <div class="slide" id="slide-3">
+        <h2>🔑 Palabras Clave</h2>
+        <p>Guarda estas definiciones en tu mochila de aprendizaje:</p>
+        
+        <div class="keyword-card">
+            <h3 style="color: var(--orange); margin-bottom: 5px;">📍 Ciudadanía</h3>
+            <p style="margin:0;">Es pertenecer a una comunidad (país, ciudad o escuela) participando activamente para el bienestar de todos.</p>
+        </div>
+        
+        <div class="keyword-card">
+            <h3 style="color: var(--dark-blue); margin-bottom: 5px;">🛡️ Derechos</h3>
+            <p style="margin:0;">Garantías que nos protegen y aseguran que vivamos con dignidad (ej. derecho a la educación).</p>
+        </div>
+        
+        <div class="keyword-card">
+            <h3 style="color: var(--red); margin-bottom: 5px;">🤝 Deberes</h3>
+            <p style="margin:0;">Nuestras responsabilidades y obligaciones con las demás personas y con el entorno.</p>
+        </div>
+    </div>
+
+    <!-- 5. Contenido principal 1 -->
+    <div class="slide" id="slide-4">
+        <h2>📖 ¿Qué significa ser Ciudadano?</h2>
+        <div class="card">
+            <div class="icon-huge">🏙️</div>
+            <p>Muchas veces pensamos que ser ciudadano es solo "tener un documento de identidad" o "poder votar" cuando somos adultos.</p>
+            <p><strong>¡Pero la ciudadanía empieza hoy!</strong></p>
+            <p>Eres ciudadano desde que naces. Significa que formas parte de un equipo gigante llamado <em>sociedad</em>. En este equipo, todos importan y lo que haces afecta a los demás, para bien o para mal.</p>
+        </div>
+    </div>
+
+    <!-- 5. Contenido principal 2 -->
+    <div class="slide" id="slide-5">
+        <h2>⚖️ La Balanza: Derechos y Deberes</h2>
+        <p>Los derechos y los deberes son como las dos ruedas de una bicicleta, ¡necesitas ambas para avanzar!</p>
+        
+        <div class="grid-2">
+            <div class="card" style="border-color: var(--yellow);">
+                <h3 style="color: var(--yellow);">Si tengo el Derecho a...</h3>
+                <p>Recibir una educación de calidad y tener maestros que me apoyen.</p>
+            </div>
+            <div class="card" style="border-color: var(--dark-blue);">
+                <h3 style="color: var(--dark-blue);">Tengo el Deber de...</h3>
+                <p>Cumplir con mis tareas, poner atención en clase y respetar a mis compañeros.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Exploración visual -->
+    <div class="slide" id="slide-6">
+        <h2>🔍 Explora tu entorno</h2>
+        <p>Haz clic en cada lugar para descubrir cómo eres un buen ciudadano ahí:</p>
+        
+        <div class="grid-3">
+            <div class="explore-item" onclick="revealExplore(this)">
+                <div class="explore-icon">🏫</div>
+                <h3>La Escuela</h3>
+                <p style="font-size: 0.9rem;">(Haz clic)</p>
+                <div class="explore-text">Respeto las normas del colegio y soy solidario con mis compañeros.</div>
+            </div>
+            
+            <div class="explore-item" onclick="revealExplore(this)">
+                <div class="explore-icon">🏡</div>
+                <h3>El Hogar</h3>
+                <p style="font-size: 0.9rem;">(Haz clic)</p>
+                <div class="explore-text">Ayudo en las tareas de la casa y fomento la paz en mi familia.</div>
+            </div>
+            
+            <div class="explore-item" onclick="revealExplore(this)">
+                <div class="explore-icon">🌳</div>
+                <h3>La Comunidad</h3>
+                <p style="font-size: 0.9rem;">(Haz clic)</p>
+                <div class="explore-text">No tiro basura en la calle, cuido los parques y soy amable con los vecinos.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Actividad de comprensión -->
+    <div class="slide" id="slide-7">
+        <h2>🧠 Demuestra lo que sabes</h2>
+        <p>Lee la siguiente situación y elige la respuesta correcta:</p>
+        
+        <div class="card">
+            <p><strong>Pregunta:</strong> ¿Cuál de las siguientes opciones es un <em>Deber Ciudadano</em> que puedes cumplir a tu edad?</p>
+            
+            <button class="option-btn" onclick="checkComprension('A')">A. Trabajar para pagar los impuestos de la ciudad.</button>
+            <button class="option-btn" onclick="checkComprension('B')">B. Exigir que mis padres me compren el último videojuego.</button>
+            <button class="option-btn" onclick="checkComprension('C')">C. Respetar las opiniones de los demás, aunque sean distintas a las mías.</button>
+        </div>
+    </div>
+
+    <!-- 8. Juego educativo -->
+    <div class="slide" id="slide-8">
+        <h2>🎮 Mini-Juego: Clasificador</h2>
+        <p>Identifica si la acción en pantalla es un <strong>Derecho</strong> o un <strong>Deber</strong>.</p>
+        
+        <div class="card" id="gameCard">
+            <h3 id="gameItem" style="font-size: 1.8rem; margin: 30px 0;">Recibir atención médica cuando me enfermo.</h3>
+            
+            <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px;">
+                <button class="btn" style="background-color: var(--yellow); color: var(--dark-blue);" onclick="checkGame('Derecho')">Es un DERECHO 🛡️</button>
+                <button class="btn" style="background-color: var(--dark-blue);" onclick="checkGame('Deber')">Es un DEBER 🤝</button>
+            </div>
+            <p id="gameCounter" style="margin-top: 20px; font-size: 0.9rem; color: #666;">1 de 4</p>
+        </div>
+    </div>
+
+    <!-- 9. Aplicación práctica -->
+    <div class="slide" id="slide-9">
+        <h2>🚀 Ciudadanía en Acción</h2>
+        <div class="card" style="border-top-color: var(--red);">
+            <div class="icon-huge">🥤</div>
+            <p><strong>El Reto:</strong> Vas caminando por el parque de tu colonia y ves que alguien dejó botellas de plástico vacías junto a las bancas. El basurero está a unos pocos pasos.</p>
+            <p>Como buen ciudadano de 6° grado, ¿qué decides hacer?</p>
+            
+            <button class="option-btn" onclick="checkCaso(1)">1. Sigo caminando, yo no tiré esa basura.</button>
+            <button class="option-btn" onclick="checkCaso(2)">2. Tomo las botellas y las deposito en el basurero.</button>
+            <button class="option-btn" onclick="checkCaso(3)">3. Me enojo y grito preguntando quién fue el culpable.</button>
+        </div>
+    </div>
+
+    <!-- 10. Repaso final -->
+    <div class="slide" id="slide-10">
+        <h2>📝 Repaso Rápido</h2>
+        <p>Aseguremos esos conocimientos. Selecciona Verdadero o Falso:</p>
+        
+        <div class="card" id="quizContainer">
+            <h3 id="quizQuestion">1. Los niños no son ciudadanos, solo los adultos lo son.</h3>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <button class="btn btn-outline" onclick="checkQuiz(true)">Verdadero</button>
+                <button class="btn btn-outline" onclick="checkQuiz(false)">Falso</button>
+            </div>
+            <p id="quizCounter" style="margin-top: 20px; font-size: 0.9rem; color: #666;">Pregunta 1 de 3</p>
+        </div>
+    </div>
+
+    <!-- 11. Metacognición -->
+    <div class="slide" id="slide-11">
+        <h2>💡 Reflexión Personal</h2>
+        <p>Tómate un momento para pensar en lo que aprendimos hoy.</p>
+        
+        <div class="card" style="background: var(--light-blue); border: none;">
+            <p style="font-weight: bold; color: var(--dark-blue);">Responde en tu mente:</p>
+            <ul style="text-align: left; margin-left: 20px; font-size: 1.1rem; color: #333; line-height: 1.8;">
+                <li>¿Qué fue lo más importante que descubrí hoy?</li>
+                <li>¿Hay algún deber que a veces olvido cumplir?</li>
+                <li>¿Qué pequeña acción haré hoy para mejorar mi hogar o colegio?</li>
+            </ul>
+        </div>
+        
+        <button class="btn" id="btnReflexion" onclick="completeReflexion()">Ya he reflexionado 🧘🏽‍♂️</button>
+        <p id="reflexionMsg" style="display: none; color: var(--orange); font-weight: bold; margin-top: 15px;">¡Excelente! Conocerse a uno mismo es el primer paso para mejorar.</p>
+    </div>
+
+    <!-- 12. Cierre y reconocimiento -->
+    <div class="slide" id="slide-12">
+        <div class="icon-huge">🏆</div>
+        <h1>¡Misión Cumplida!</h1>
+        <h2 style="color: var(--dark-blue);">Felicidades, Ciudadano Ejemplar</h2>
+        <p>Has completado la Lección 7 de Formación Ciudadana.</p>
+        <div class="card" style="background: var(--orange); color: var(--white); border: none;">
+            <p style="color: var(--white); margin: 0;">Recuerda: Tus acciones diarias, por más pequeñas que parezcan, construyen el mundo en el que vivimos. <strong>¡Tú haces la diferencia!</strong></p>
+        </div>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 30px;">Colegio Escolaris - Aprendizaje Interactivo</p>
+    </div>
+
+</div>
+
+<script>
+    // --- LÓGICA DE NAVEGACIÓN ---
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const prevBtn = document.querySelector('.nav-btn.prev');
+    const nextBtn = document.querySelector('.nav-btn.next');
+
+    function updateNav() {
+        // Ocultar/Mostrar flechas según la posición
+        if (currentSlide === 0) {
+            prevBtn.classList.add('hidden');
+        } else {
+            prevBtn.classList.remove('hidden');
+        }
+
+        if (currentSlide === totalSlides - 1) {
+            nextBtn.classList.add('hidden');
+        } else {
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Mostrar slide actual
+        slides.forEach((slide, index) => {
+            if (index === currentSlide) {
+                slide.classList.add('active');
+            } else {
+                slide.classList.remove('active');
+            }
+        });
+    }
+
+    function navigate(direction) {
+        let newSlide = currentSlide + direction;
+        if (newSlide >= 0 && newSlide < totalSlides) {
+            currentSlide = newSlide;
+            updateNav();
+        }
+    }
+
+    // --- FUNCIONES DE FEEDBACK (MODAL) ---
+    const modal = document.getElementById('feedbackModal');
+    const fbIcon = document.getElementById('fbIcon');
+    const fbTitle = document.getElementById('fbTitle');
+    const fbText = document.getElementById('fbText');
+    const fbBtn = document.getElementById('fbBtn');
+    let callbackAfterClose = null;
+
+    function showFeedback(isCorrect, text, callback = null) {
+        if (isCorrect) {
+            fbIcon.innerText = "🌟";
+            fbTitle.innerText = "¡Excelente!";
+            fbTitle.style.color = "var(--orange)";
+            fbBtn.innerText = "Continuar";
+        } else {
+            fbIcon.innerText = "🤔";
+            fbTitle.innerText = "Casi lo logras";
+            fbTitle.style.color = "var(--red)";
+            fbBtn.innerText = "Volver a intentar";
+        }
+        fbText.innerText = text;
+        callbackAfterClose = callback;
+        modal.style.display = "flex";
+    }
+
+    function closeFeedback() {
+        modal.style.display = "none";
+        if (callbackAfterClose) {
+            callbackAfterClose();
+            callbackAfterClose = null;
+        }
+    }
+
+    // --- LÓGICA: Exploración Visual (Slide 6) ---
+    function revealExplore(element) {
+        element.classList.add('revealed');
+    }
+
+    // --- LÓGICA: Actividad Comprensión (Slide 7) ---
+    function checkComprension(option) {
+        if (option === 'C') {
+            showFeedback(true, "¡Así es! Respetar a los demás es uno de los deberes fundamentales de todo ciudadano para mantener la paz.");
+        } else {
+            showFeedback(false, "Esa no es la opción correcta. Recuerda que un deber es una responsabilidad hacia los demás, no un privilegio o un capricho.");
+        }
+    }
+
+    // --- LÓGICA: Juego Educativo (Slide 8) ---
+    const gameItems = [
+        { text: "Recibir atención médica cuando me enfermo.", type: "Derecho", exp: "Es algo que te beneficia y protege tu salud." },
+        { text: "Hacer mis tareas escolares a tiempo.", type: "Deber", exp: "Es tu responsabilidad para aprovechar tu derecho a la educación." },
+        { text: "Jugar y tener tiempo libre.", type: "Derecho", exp: "¡Sí! El esparcimiento es un derecho de todos los niños." },
+        { text: "Cuidar el agua y apagar las luces.", type: "Deber", exp: "Es tu responsabilidad cuidar los recursos de nuestra comunidad." }
+    ];
+    let currentGameStep = 0;
+
+    function renderGame() {
+        if(currentGameStep < gameItems.length) {
+            document.getElementById('gameItem').innerText = gameItems[currentGameStep].text;
+            document.getElementById('gameCounter').innerText = `${currentGameStep + 1} de ${gameItems.length}`;
+        } else {
+            document.getElementById('gameCard').innerHTML = `
+                <div class="icon-huge">🏅</div>
+                <h3 style="color: var(--orange);">¡Juego Completado!</h3>
+                <p>Sabes distinguir perfectamente entre tus derechos y deberes.</p>
+                <p style="font-size: 0.9rem; color: var(--dark-blue); margin-top: 15px;">Usa la flecha para continuar.</p>`;
+        }
+    }
+
+    function checkGame(selectedType) {
+        const currentItem = gameItems[currentGameStep];
+        if (selectedType === currentItem.type) {
+            showFeedback(true, `¡Correcto! ${currentItem.exp}`, () => {
+                currentGameStep++;
+                renderGame();
+            });
+        } else {
+            showFeedback(false, `Piénsalo de nuevo. ${currentItem.exp}`);
+        }
+    }
+
+    // --- LÓGICA: Aplicación Práctica (Slide 9) ---
+    function checkCaso(option) {
+        if (option === 2) {
+            showFeedback(true, "¡Genial! Un ciudadano activo toma acción para mejorar su entorno, aunque el problema no lo haya causado él mismo.");
+        } else if (option === 1) {
+            showFeedback(false, "Si ignoramos los problemas, nuestra comunidad se deteriora. Un buen ciudadano ayuda a mejorar su entorno.");
+        } else {
+            showFeedback(false, "Enojarse no soluciona el problema. La mejor acción ciudadana es resolver con el ejemplo pacífico.");
+        }
+    }
+
+    // --- LÓGICA: Repaso Final (Slide 10) ---
+    const quizItems = [
+        { q: "1. Los niños no son ciudadanos, solo los adultos lo son.", ans: false, expCorrect: "Exacto. Eres ciudadano desde que naces.", expWrong: "Recuerda: Eres ciudadano desde tu nacimiento." },
+        { q: "2. Si tengo un derecho, también tengo un deber que lo acompaña.", ans: true, expCorrect: "¡Muy bien! Son como las dos ruedas de una bicicleta.", expWrong: "Vuelve a la diapositiva de la balanza. Siempre van juntos." },
+        { q: "3. Tirar la basura en su lugar es un deber ciudadano.", ans: true, expCorrect: "¡Perfecto! Así cuidamos nuestra comunidad.", expWrong: "Piensa en el medio ambiente, ¿quién debe cuidarlo?" }
+    ];
+    let currentQuizStep = 0;
+
+    function renderQuiz() {
+        if(currentQuizStep < quizItems.length) {
+            document.getElementById('quizQuestion').innerText = quizItems[currentQuizStep].q;
+            document.getElementById('quizCounter').innerText = `Pregunta ${currentQuizStep + 1} de ${quizItems.length}`;
+        } else {
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="icon-huge">⭐</div>
+                <h3 style="color: var(--dark-blue);">¡Repaso Superado!</h3>
+                <p>Estás listo para poner la ciudadanía en práctica.</p>`;
+        }
+    }
+
+    function checkQuiz(userAnswer) {
+        const currentQ = quizItems[currentQuizStep];
+        if (userAnswer === currentQ.ans) {
+            showFeedback(true, currentQ.expCorrect, () => {
+                currentQuizStep++;
+                renderQuiz();
+            });
+        } else {
+            showFeedback(false, currentQ.expWrong);
+        }
+    }
+
+    // --- LÓGICA: Metacognición (Slide 11) ---
+    function completeReflexion() {
+        document.getElementById('btnReflexion').style.display = 'none';
+        document.getElementById('reflexionMsg').style.display = 'block';
+    }
+
+    // Inicializar todo
+    updateNav();
+    renderGame();
+    renderQuiz();
+
+</script>
+
+</body>
+</html>
